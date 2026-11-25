@@ -1,4 +1,6 @@
 export { getAdminDeadlines } from './deadlines-admin.js';
+export { getElsynDeadlines } from './deadlines-elsyn.js';
+export type { GetElsynDeadlinesInput } from './deadlines-elsyn.js';
 export { getCivilDeadlines, DeadlineCalculationError } from './deadlines-civil.js';
 export {
     AdminDeadlineCode,
