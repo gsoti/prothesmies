@@ -13,6 +13,7 @@ import {
     getCivilMicrodifferencesRules,
     getCivilTaktikiPre2026Rules,
     getCivilEidikesRules,
+    getCivilEpanaprosdiorismosAnakopisRules,
 } from './rules/index.js';
 import { getCivilFormattedNomothesia, getCivilNomothesia } from './nomothesia-civil.js';
 import {
@@ -50,6 +51,8 @@ const ANCHOR_TRAVERSAL_DAYS = new Map<CivilAnchorType, number>([
     [CivilAnchorType.LIXI_PROTASEON, 120],
     [CivilAnchorType.LIXI_PROSTHIKIS_ANTIKROUSIS, 135],
     [CivilAnchorType.LIXI_PROSKOMIDIS_PAREMVASIS, 50],
+    [CivilAnchorType.KLEISIMO_FAKELOU, 135],
+    [CivilAnchorType.LIXI_ORISMOU_DIKASTI, 150],
 ]);
 
 function getAnchorReference(anchor: CivilAnchorType): string {
@@ -70,6 +73,8 @@ function getAnchorName(anchor: CivilAnchorType): string {
         case CivilAnchorType.LIXI_PROSKOMIDIS_PAREMVASIS: return 'Προσκομιδή της παρέμβασης';
         case CivilAnchorType.DIKASIMOS:                  return 'Δικάσιμος';
         case CivilAnchorType.ORISMOS_DIKASTI:            return 'Ορισμός δικαστή / σύνθεσης';
+        case CivilAnchorType.KLEISIMO_FAKELOU:          return 'Κλείσιμο φακέλου';
+        case CivilAnchorType.LIXI_ORISMOU_DIKASTI:       return 'Ορισμός δικαστή';
         case CivilAnchorType.EKDOSI_DIATAXIS:            return 'Έκδοση διάταξης';
     }
 }
@@ -78,10 +83,10 @@ function buildDeadline(
     rule: Pick<CivilDeadlineRule, 'deadline_name' | 'short_name' | 'deadline_code' | 'legislation'>,
     calculatedResult: ReturnType<typeof calculateDeadlineDate>,
     logic: DateCalculation['logic'],
-    ctx: BuildContext
+    ctx?: BuildContext
 ): Deadline {
-    const plain = getCivilNomothesia(rule.deadline_code, ctx) ?? [rule.legislation];
-    const formatted = getCivilFormattedNomothesia(rule.deadline_code, ctx);
+    const plain = ctx ? getCivilNomothesia(rule.deadline_code, ctx) ?? [rule.legislation] : [];
+    const formatted = ctx ? getCivilFormattedNomothesia(rule.deadline_code, ctx) : [];
 
     return {
         calculation: {
@@ -213,6 +218,10 @@ function getCivilMaxTraversalDays(rules: CivilDeadlineRule[]): number {
 export function getCivilDeadlines(input: GetCivilDeadlinesInput): CivilDeadlinesResult {
     validateCivilInput(input);
 
+    if (input.eidos === 'ΑΙΤΗΣΗ ΕΠΑΝΑΠΡΟΣΔΙΟΡΙΣΜΟΥ Ν.5221/2025') {
+        return calculateCivilDeadlines(input, getCivilEpanaprosdiorismosAnakopisRules());
+    }
+
     const isPost2026 = input.imerominia_katathesis >= '2026-01-01';
     const isMicrodifferences = input.diadikasia === 'ΜΙΚΡΟΔΙΑΦΟΡΕΣ';
     const isEidikes = EIDIKES_DIADIKASIES.has(input.diadikasia);
@@ -247,6 +256,14 @@ export function getCivilDeadlines(input: GetCivilDeadlinesInput): CivilDeadlines
             ? getCivilTaktikiPost2026Rules(input.exoteriko)
             : getCivilTaktikiPre2026Rules(input.exoteriko);
 
+    return calculateCivilDeadlines(input, rules, ctx);
+}
+
+function calculateCivilDeadlines(
+    input: GetCivilDeadlinesInput,
+    rules: CivilDeadlineRule[],
+    ctx?: BuildContext
+): CivilDeadlinesResult {
     let maxTraversalDays = getCivilMaxTraversalDays(rules);
     if (input.dikasimos) {
         const dikasimosDistance = Math.ceil(
@@ -313,17 +330,17 @@ export function getCivilDeadlines(input: GetCivilDeadlinesInput): CivilDeadlines
         }
 
         const calculatedResult = calculateDeadlineDate(rule, referenceDate, argiesAndAnastoli);
-        const anchorRef = rule.deadline_code === CivilDeadlineCode.protaseis && ctx.variant === 'taktiki'
+        const anchorRef = rule.deadline_code === CivilDeadlineCode.protaseis && ctx?.variant === 'taktiki'
             ? 'epidosi'
             : getAnchorReference(rule.anchor_type);
-        const logicName = ctx.variant === 'mikrodiafores'
+        const logicName = ctx?.variant === 'mikrodiafores'
             ? rule.deadline_code === CivilDeadlineCode.prosthiki
                 ? 'Προσκομιδή του εναγομένου'
                 : rule.deadline_code === CivilDeadlineCode.prosthikiParemv
                     ? 'Προσκομιδή της παρέμβασης'
                     : getAnchorName(rule.anchor_type)
             : getAnchorName(rule.anchor_type);
-        const logicRef = ctx.variant === 'mikrodiafores'
+        const logicRef = ctx?.variant === 'mikrodiafores'
             ? rule.deadline_code === CivilDeadlineCode.prosthiki
                 ? 'proskomidi'
                 : rule.deadline_code === CivilDeadlineCode.prosthikiParemv
@@ -347,6 +364,12 @@ export function getCivilDeadlines(input: GetCivilDeadlinesInput): CivilDeadlines
                 break;
             case CivilDeadlineCode.proskomidiParemv:
                 anchors.set(CivilAnchorType.LIXI_PROSKOMIDIS_PAREMVASIS, deadline.date);
+                break;
+            case CivilDeadlineCode.kleisimo_fakelou:
+                anchors.set(CivilAnchorType.KLEISIMO_FAKELOU, deadline.date);
+                break;
+            case CivilDeadlineCode.orismos_dikasti_synthesis:
+                anchors.set(CivilAnchorType.LIXI_ORISMOU_DIKASTI, deadline.date);
                 break;
         }
     }

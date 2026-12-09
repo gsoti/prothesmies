@@ -30,6 +30,11 @@ export enum CivilDeadlineCode {
     orismos_dikasti_synthesis = "orismos_dikasti_synthesis",
     ekdosi_diataxis_dikasti = "ekdosi_diataxis_dikasti",
     aitisi_meta_apo_aparadekto = "aitisi_meta_apo_aparadekto",
+    prosthetoi_logoi_anakopis = "prosthetoi_logoi_anakopis",
+    prosepiklisi_anakoinosi_dikis = "prosepiklisi_anakoinosi_dikis",
+    anartisi_ektheseon_epidosis = "anartisi_ektheseon_epidosis",
+    kleisimo_fakelou = "kleisimo_fakelou",
+    prosdiorismos_dikasimou = "prosdiorismos_dikasimou",
     proskomidiParemv = "proskomidiParemv",
     prosthikiParemv = "prosthikiParemv"
 }
@@ -68,6 +73,8 @@ export enum CivilAnchorType {
     LIXI_PROSKOMIDIS_PAREMVASIS = "proskomidiParemv",
     DIKASIMOS = "dikasimos",
     ORISMOS_DIKASTI = "orismos_dikasti",
+    KLEISIMO_FAKELOU = "kleisimo_fakelou",
+    LIXI_ORISMOU_DIKASTI = "orismos_dikasti_synthesis",
     EKDOSI_DIATAXIS = "ekdosi_diataxis"
 }
 
