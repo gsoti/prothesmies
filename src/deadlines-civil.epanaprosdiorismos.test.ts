@@ -17,11 +17,23 @@ describe('civil rescheduling deadlines', () => {
         expect(status).toBe('success');
         const calculated = deadlines.filter(deadline => deadline.calculation !== null);
         expect(calculated).toHaveLength(10);
-        expect(calculated.find(deadline => deadline.type === CivilDeadlineCode.epidosi)?.date)
-            .toBe('2026-12-23');
-        expect(calculated.every(deadline =>
-            deadline.nomothesia.length === 0 && deadline.formattedNomothesia.length === 0
-        )).toBe(true);
+        const service = calculated.find(deadline => deadline.type === CivilDeadlineCode.epidosi);
+        expect(service?.date).toBe('2026-12-23');
+        expect(service?.nomothesia).toEqual([
+            'Άρθρο 133 παρ. 1 και 5 ν. 5221/2025, όπως διαμορφώθηκε με το άρθρο 60 παρ. 3 ν. 5326/2026',
+        ]);
+        expect(service?.formattedNomothesia).toHaveLength(1);
+        const legislation = service?.formattedNomothesia[0];
+        expect(legislation?.article).toBe(service?.nomothesia[0]);
+        const paragraphs = legislation?.text.split('\n\n');
+        expect(paragraphs?.[0]).toMatch(/^1\. Η αίτηση μαζί με την πράξη κατάθεσης/);
+        expect(paragraphs?.[1]).toMatch(/^5\. Εφόσον η αίτηση επαναπροσδιορισμού/);
+        expect(legislation?.highlighted).toEqual(['μέσα σε προθεσμία τριάντα (30) ημερών από την κατάθεσή της']);
+        expect(paragraphs?.[1]).toContain(legislation?.highlighted[0]);
+        for (const deadline of calculated.filter(deadline => deadline.type !== CivilDeadlineCode.epidosi)) {
+            expect(deadline.nomothesia).toEqual([]);
+            expect(deadline.formattedNomothesia).toEqual([]);
+        }
         expect(formatCivilDeadlines(deadlines).replace(/[ \t]+$/gm, '')).toMatchInlineSnapshot(`
           "2026-11-23 - Κατάθεση
           2026-12-23 - Επίδοση                     30 ημέρες μετά katathesi

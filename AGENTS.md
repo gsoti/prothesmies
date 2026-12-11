@@ -1,5 +1,9 @@
 # Repository instructions
 
+## Civil deadline legislation
+
+Always use a dedicated `src/nomothesia-civil-<case-type>.ts` file for each civil case type. Store that case type's citations, statutory text, and highlight excerpts in its dedicated file and import them where needed.
+
 ## Release to GitHub
 
 1. Use the version in `package.json` as the starting point. Use a patch bump for fixes, a minor bump for new backward-compatible features, and a major bump for breaking changes.
