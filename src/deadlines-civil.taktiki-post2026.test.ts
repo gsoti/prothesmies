@@ -47,6 +47,40 @@ describe('getCivilDeadlines', () => {
         ).toBe(true);
     });
 
+    it('places the five-working-day rebuttal immediately after the hearing', () => {
+        const { deadlines } = getCivilDeadlines({
+            imerominia_katathesis: '2026-05-26',
+            diadikasia: 'ΝΕΑ ΤΑΚΤΙΚΗ ΜΟΝΟΜΕΛΟΥΣ (ν.5221/2025)',
+            dikasimos: '2027-02-11',
+        });
+
+        const hearingIndex = deadlines.findIndex(d => d.type === CivilDeadlineCode.dikasimos);
+        expect(hearingIndex).toBeGreaterThanOrEqual(0);
+        const rebuttal = deadlines[hearingIndex + 1];
+        expect(rebuttal.type).toBe(CivilDeadlineCode.antikrousiMetaTiSyzitisi);
+        expect(rebuttal.date).toBe('2027-02-18');
+        expect(rebuttal.formattedNomothesia[0].article).toBe('Άρθρο 269 §3 ΚΠολΔ (από 1.1.2026)');
+        expect(rebuttal.formattedNomothesia[0].highlighted).toEqual([
+            'Η αντίκρουση επ’ αυτών γίνεται εντός πέντε (5) εργάσιμων ημερών από τη συζήτηση.',
+        ]);
+    });
+
+    it.each([
+        { dikasimos: '2026-03-24', dimosio: false, expected: '2026-04-01' },
+        { dikasimos: '2026-07-30', dimosio: false, expected: '2026-09-04' },
+        { dikasimos: '2026-07-30', dimosio: true, expected: '2026-09-22' },
+    ])('applies holidays and suspensions after $dikasimos with dimosio=$dimosio', ({ dikasimos, dimosio, expected }) => {
+        const { deadlines } = getCivilDeadlines({
+            imerominia_katathesis: '2026-01-15',
+            diadikasia: SUPPORTED_DIADIKASIA,
+            exoteriko: true,
+            dimosio,
+            dikasimos,
+        });
+
+        expect(deadlines.find(d => d.type === CivilDeadlineCode.antikrousiMetaTiSyzitisi)?.date).toBe(expected);
+    });
+
     it('derives civil anchors from filing date in sequence', () => {
         const { deadlines } = getCivilDeadlines({
             imerominia_katathesis: '2026-01-15',
@@ -104,20 +138,23 @@ describe('getCivilDeadlines', () => {
         }
     });
 
-    it('should format civil deadlines from filing date', () => {
+    it('formats civil deadlines from filing through the post-hearing rebuttal', () => {
         const { deadlines } = getCivilDeadlines({
             imerominia_katathesis: '2026-01-15',
             diadikasia: SUPPORTED_DIADIKASIA,
+            dikasimos: '2027-02-11',
         });
 
-        expect(formatCivilDeadlines(deadlines)).toMatchInlineSnapshot(`
-          "2026-01-15 - Κατάθεση                   
+        expect(formatCivilDeadlines(deadlines).replace(/ +$/gm, '')).toMatchInlineSnapshot(`
+          "2026-01-15 - Κατάθεση
           2026-02-16 - Επίδοση                      30 ημέρες μετά katathesi [skipped: 2026-02-14, 2026-02-15]
           2026-03-30 - Παρέμβαση                    40 ημέρες μετά epidosi [skipped: 2026-03-28, 2026-03-29]
           2026-04-27 - Παρέμβαση προσεπικαλούμενου  70 ημέρες μετά epidosi
           2026-05-18 - Προτάσεις & Αποδεικτικά      90 ημέρες μετά epidosi [skipped: 2026-05-17]
           2026-06-02 - Προσθήκη – αντίκρουση        15 ημέρες μετά protaseis
-          2026-06-12 - Ορισμός δικαστή              10 ημέρες μετά prosthiki"
+          2026-06-12 - Ορισμός δικαστή              10 ημέρες μετά prosthiki
+          2027-02-11 - Δικάσιμος
+          2027-02-18 - Αντίκρουση μετά τη συζήτηση  5 ΕΡΓΑΣΙΜΕΣ ημέρες μετά dikasimos [paused: 2]"
         `);
     });
 

@@ -35,6 +35,7 @@ const DATE_RANGE_BUFFER_DAYS = 365;
 
 const ADMIN_REFERENCE_DEADLINE_NAMES: Record<string, string> = {
     [AdminDeadlineCode.dikasimos]: 'Δικάσιμος',
+    [AdminDeadlineCode.first_sizitisi]: 'Πρώτη συζήτηση',
 };
 
 const ADMIN_COURTS = new Set<string>([
@@ -283,14 +284,19 @@ export function getAdminDeadlines(input: GetAdminDeadlinesInput): AdminDeadlines
     }
 
     validateDikasimos(input.dikasimos);
+    if (input.first_sizitisi != null) {
+        validateDikasimos(input.first_sizitisi);
+    }
+    const hasDistinctFirstHearing = !!input.first_sizitisi && input.first_sizitisi !== input.dikasimos;
+    const referenceHearing = hasDistinctFirstHearing ? input.first_sizitisi! : input.dikasimos;
     const syntmisi = input.syntmisi ?? false;
     const sortedRules = sortAdminDeadlineRules(ADMIN_DIAFORA_OUSIAS_RULES);
     const maxTraversalDays = getMaxTraversalDays(sortedRules);
     const forwardRange = getDateRangeForCalculation(
-        input.dikasimos, maxTraversalDays, 'forward', DATE_RANGE_BUFFER_DAYS
+        referenceHearing, maxTraversalDays, 'forward', DATE_RANGE_BUFFER_DAYS
     );
     const backwardRange = getDateRangeForCalculation(
-        input.dikasimos, maxTraversalDays, 'backward', DATE_RANGE_BUFFER_DAYS
+        referenceHearing, maxTraversalDays, 'backward', DATE_RANGE_BUFFER_DAYS
     );
     const argiesAndAnastoli: ArgiesAndAnastoli = {
         argies: getArgiesForRange(backwardRange.startDate, forwardRange.endDate),
@@ -298,7 +304,15 @@ export function getAdminDeadlines(input: GetAdminDeadlinesInput): AdminDeadlines
     };
 
     const calculatedByCode = new Map<string, Deadline>();
-    const deadlines: Deadline[] = [];
+    const deadlines: Deadline[] = hasDistinctFirstHearing ? [{
+        type: AdminDeadlineCode.first_sizitisi,
+        name: 'Πρώτη συζήτηση',
+        shortName: 'Πρώτη συζήτηση',
+        date: referenceHearing,
+        nomothesia: [],
+        formattedNomothesia: [],
+        calculation: null,
+    }] : [];
     for (const rule of sortedRules) {
         const parent = rule.parent_deadline_code
             ? calculatedByCode.get(rule.parent_deadline_code)
@@ -310,8 +324,8 @@ export function getAdminDeadlines(input: GetAdminDeadlinesInput): AdminDeadlines
             );
         }
 
-        const referenceDate = parent?.date ?? input.dikasimos;
-        const referenceLabel = rule.parent_deadline_code ?? 'dikasimos';
+        const referenceDate = parent?.date ?? referenceHearing;
+        const referenceLabel = rule.parent_deadline_code ?? (hasDistinctFirstHearing ? 'first_sizitisi' : 'dikasimos');
         const referenceName = parent?.shortName
             ?? ADMIN_REFERENCE_DEADLINE_NAMES[referenceLabel]
             ?? referenceLabel;

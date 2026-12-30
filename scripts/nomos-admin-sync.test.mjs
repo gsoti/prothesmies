@@ -1,8 +1,8 @@
-import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { compare, parseArticle } from './nomos-admin-sync.mjs';
 
+const { test } = process.env.VITEST ? await import('vitest') : await import('node:test');
 const baseline = JSON.parse(await readFile('docs/admin-articles.json', 'utf8'));
 const snapshot = () => ({
   lawVisible: true,

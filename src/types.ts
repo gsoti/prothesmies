@@ -12,7 +12,8 @@ export enum AdminDeadlineCode {
     dilosi_nomim_apodeiktika = "dilosi_nomim_apodeiktika",
     paravolo = "paravolo",
     dikastiko_ensimo = "dikastiko_ensimo",
-    dikasimos = "dikasimos"
+    dikasimos = "dikasimos",
+    first_sizitisi = "first_sizitisi"
 }
 
 export enum CivilDeadlineCode {
@@ -28,6 +29,7 @@ export enum CivilDeadlineCode {
     opsigeneisAntikrousi = "opsigeneisAntikrousi",
     prosthikiAntikrousiNeoiIsxyrismoi = "prosthikiAntikrousiNeoiIsxyrismoi",
     orismos_dikasti_synthesis = "orismos_dikasti_synthesis",
+    antikrousiMetaTiSyzitisi = "antikrousiMetaTiSyzitisi",
     ekdosi_diataxis_dikasti = "ekdosi_diataxis_dikasti",
     aitisi_meta_apo_aparadekto = "aitisi_meta_apo_aparadekto",
     prosthetoi_logoi_anakopis = "prosthetoi_logoi_anakopis",
@@ -132,6 +134,7 @@ export interface GetAdminDeadlinesInput {
     court: string;
     katigoria: string;
     dikasimos: string; // ISO date format (YYYY-MM-DD)
+    first_sizitisi?: string | null; // First hearing date, when available
     syntmisi?: boolean; // Whether deadlines are shortened
 }
 

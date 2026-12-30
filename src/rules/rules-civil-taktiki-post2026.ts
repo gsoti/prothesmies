@@ -68,5 +68,15 @@ export function getCivilTaktikiPost2026Rules(exoteriko?: boolean): CivilDeadline
             legislation: 'Άρθρο 237 §2 ΚΠολΔ',
             anchor_type: CivilAnchorType.LIXI_PROSTHIKIS_ANTIKROUSIS,
         },
+        {
+            deadline_name: 'Αντίκρουση μετά τη συζήτηση (Αρθ. 269 § 3)',
+            short_name: 'Αντίκρουση μετά τη συζήτηση',
+            deadline_code: CivilDeadlineCode.antikrousiMetaTiSyzitisi,
+            days: 5,
+            day_count: DayCount.WORKING,
+            direction: Direction.AFTER,
+            legislation: 'Άρθρο 269 §3 ΚΠολΔ',
+            anchor_type: CivilAnchorType.DIKASIMOS,
+        },
     ];
 }

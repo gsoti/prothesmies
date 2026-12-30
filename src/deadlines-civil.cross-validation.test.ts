@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { prothesmiesCivilCase } from '@gsoti/prothesmies';
 import { getCivilDeadlines } from './deadlines-civil.js';
-import { CivilDeadlineCode } from './types.js';
+import { CivilDeadlineCode, type Deadline } from './types.js';
 
 // https://www.run.legal/civil-cases/396e5941-17ba-40a7-8cbe-073f0a3edff4
 const INPUT = {
@@ -61,7 +61,7 @@ type CrossValidationInput =
 
 function expectSameOutputAsExternal(
     input: CrossValidationInput,
-    localOnlyDeadlineTypes: CivilDeadlineCode[] = []
+    localOnlyDeadlineTypes: Deadline['type'][] = []
 ) {
     const { deadlines } = getCivilDeadlines(input);
 
